@@ -134,15 +134,13 @@ function dynamicContentDetails(ob)
 
 // BACKEND CALLING
 
-Promise.all([
-    fetch("products.json").then(function(response) {
+fetch("/api/products")
+    .then(function(response) {
         if (!response.ok) throw new Error("Unable to load product")
         return response.json()
-    }),
-    Promise.resolve(JSON.parse(localStorage.getItem("shoplane_seller_products") || "[]"))
-])
-    .then(function(results) {
-        let contentDetails = results[0].concat(results[1]).find(function(product) {
+    })
+    .then(function(products) {
+        let contentDetails = products.find(function(product) {
             return String(product.id) === String(id)
         })
         if (!contentDetails) {

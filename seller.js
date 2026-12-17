@@ -1,6 +1,5 @@
 const SESSION_KEY = "shoplane_session";
-const SELLER_PRODUCTS_KEY = "shoplane_seller_products";
-const ORDERS_KEY = "shoplane_orders";
+const TOKEN_KEY = "shoplane_token";
 
 const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
 if (!session || session.role !== "seller") {
@@ -9,12 +8,19 @@ if (!session || session.role !== "seller") {
     document.getElementById("sellerName").textContent = session.name;
 }
 
-function getSellerProducts() {
-    return JSON.parse(localStorage.getItem(SELLER_PRODUCTS_KEY) || "[]");
-}
+const token = localStorage.getItem(TOKEN_KEY);
 
-function getOrders() {
-    return JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+function apiRequest(url, options) {
+    options = options || {};
+    options.headers = Object.assign({}, options.headers, {
+        Authorization: "Bearer " + token
+    });
+    return fetch(url, options).then(function(response) {
+        return response.json().then(function(body) {
+            if (!response.ok) throw new Error(body.error || "Request failed.");
+            return body;
+        });
+    });
 }
 
 document.querySelectorAll(".seller-nav").forEach(function(button) {
@@ -34,33 +40,35 @@ document.querySelectorAll(".seller-nav").forEach(function(button) {
 
 document.getElementById("productForm").addEventListener("submit", function(event) {
     event.preventDefault();
-    const products = getSellerProducts();
     const image = document.getElementById("productImage").value.trim();
     const product = {
-        id: "seller-" + Date.now(),
         name: document.getElementById("productName").value.trim(),
         brand: document.getElementById("productBrand").value.trim(),
         price: Number(document.getElementById("productPrice").value),
         isAccessory: document.getElementById("productCategory").value === "true",
         description: document.getElementById("productDescription").value.trim(),
-        preview: image || "https://placehold.co/600x800/e8edf5/24324a/png?text=" +
-            encodeURIComponent(document.getElementById("productName").value.trim()),
-        photos: [image || ""],
-        sellerId: session.id,
-        sellerName: session.name
+        preview: image
     };
-    products.push(product);
-    localStorage.setItem(SELLER_PRODUCTS_KEY, JSON.stringify(products));
-    event.target.reset();
-    document.getElementById("productError").textContent =
-        "Product published successfully.";
+    apiRequest("/api/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(product)
+    }).then(function() {
+        event.target.reset();
+        document.getElementById("productError").textContent =
+            "Product published successfully.";
+    }).catch(function(error) {
+        document.getElementById("productError").textContent = error.message;
+    });
 });
 
 function renderProducts() {
     const container = document.getElementById("sellerProducts");
-    const products = getSellerProducts().filter(function(product) {
-        return product.sellerId === session.id;
-    });
+    apiRequest("/api/products").then(function(products) {
+        return products.filter(function(product) {
+            return product.sellerId === session.id;
+        });
+    }).then(function(products) {
     if (!products.length) {
         container.innerHTML = "<p>You have not published any products yet.</p>";
         return;
@@ -77,39 +85,42 @@ function renderProducts() {
 
     container.querySelectorAll(".delete-product").forEach(function(button) {
         button.addEventListener("click", function() {
-            const remaining = getSellerProducts().filter(function(product) {
-                return product.id !== button.dataset.id;
+            apiRequest("/api/products/" + encodeURIComponent(button.dataset.id), {
+                method: "DELETE"
+            }).then(function() {
+                renderProducts();
             });
-            localStorage.setItem(SELLER_PRODUCTS_KEY, JSON.stringify(remaining));
-            renderProducts();
         });
+    });
+    }).catch(function(error) {
+        container.innerHTML = "<p>" + error.message + "</p>";
     });
 }
 
 function renderOrders() {
     const container = document.getElementById("sellerOrders");
-    const orders = getOrders().filter(function(order) {
-        return order.items.some(function(item) {
-            return item.sellerId === session.id;
-        });
-    });
+    apiRequest("/api/seller/orders").then(function(orders) {
     if (!orders.length) {
         container.innerHTML = "<p>No orders have been placed yet.</p>";
         return;
     }
     container.innerHTML = orders.map(function(order) {
-        const items = order.items.filter(function(item) {
-            return item.sellerId === session.id;
-        });
+        const items = order.items;
         return '<article class="seller-order-card"><h3>' +
             order.id + '</h3><p>Customer: ' + order.customerName +
             '</p><p>' + items.map(function(item) {
                 return item.name + " x " + item.quantity;
             }).join(", ") + '</p></article>';
     }).join("");
+    }).catch(function(error) {
+        container.innerHTML = "<p>" + error.message + "</p>";
+    });
 }
 
 document.getElementById("sellerLogout").addEventListener("click", function() {
-    localStorage.removeItem(SESSION_KEY);
-    window.location.href = "auth.html";
+    apiRequest("/api/auth/logout", { method: "POST" }).finally(function() {
+        localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(TOKEN_KEY);
+        window.location.href = "auth.html";
+    });
 });

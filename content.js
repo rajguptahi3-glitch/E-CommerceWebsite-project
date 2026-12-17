@@ -54,15 +54,12 @@ let containerAccessories = document.getElementById("containerAccessories");
 
 // BACKEND CALLING
 
-Promise.all([
-  fetch("products.json").then(function(response) {
+fetch("/api/products")
+  .then(function(response) {
     if (!response.ok) throw new Error("Unable to load products");
     return response.json();
-  }),
-  Promise.resolve(JSON.parse(localStorage.getItem("shoplane_seller_products") || "[]"))
-])
-  .then(function(results) {
-    const products = results[0].concat(results[1]);
+  })
+  .then(function(products) {
     contentTitle = products;
     if (document.cookie.indexOf(",counter=") >= 0) {
       var counter = document.cookie.split(",")[1].split("=")[1];

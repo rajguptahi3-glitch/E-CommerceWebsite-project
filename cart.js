@@ -119,36 +119,36 @@ buttonTag.onclick = function()
             })
         }
     })
-    const orders = JSON.parse(localStorage.getItem("shoplane_orders") || "[]")
-    orders.push({
-        id: "ORD-" + Date.now(),
-        customerId: session.id,
-        customerName: session.name,
-        items: orderItems,
-        total: orderItems.reduce(function(total, entry) {
-            const product = products.find(function(productEntry) {
-                return String(productEntry.id) === String(entry.id)
-            })
-            return total + (product ? product.price * entry.quantity : 0)
-        }, 0),
-        createdAt: new Date().toISOString()
+    const token = localStorage.getItem("shoplane_token")
+    fetch("/api/orders", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({ items: orderItems })
+    }).then(function(response) {
+        return response.json().then(function(body) {
+            if(!response.ok) throw new Error(body.error || "Unable to place order.")
+            return body
+        })
+    }).then(function() {
+        document.cookie = "orderId=,counter=0"
+        window.location.href = "/orderPlaced.html?"
+    }).catch(function(error) {
+        alert(error.message)
     })
-    localStorage.setItem("shoplane_orders", JSON.stringify(orders))
-    document.cookie = "orderId=,counter=0"
-    window.location.href = "/orderPlaced.html?"
 }
 //dynamicCartSection()
 // console.log(dynamicCartSection());
 
-Promise.all([
-    fetch("products.json").then(function(response) {
+fetch("/api/products")
+    .then(function(response) {
         if (!response.ok) throw new Error("Unable to load cart products")
         return response.json()
-    }),
-    Promise.resolve(JSON.parse(localStorage.getItem("shoplane_seller_products") || "[]"))
-])
-    .then(function(results) {
-        contentTitle = results[0].concat(results[1])
+    })
+    .then(function(products) {
+        contentTitle = products
         let counter = 0
         let item = []
         if(document.cookie.indexOf(',counter=') >= 0)

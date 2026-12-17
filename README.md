@@ -13,6 +13,17 @@ Then open `http://localhost:3000`.
 
 This project uses a local `products.json` catalog, so it does not depend on an external mock API.
 
+## SQLite database
+
+The application now stores users, sessions, seller products, and orders in
+`shoplane.db`. Start the Node server:
+
+```powershell
+npm.cmd start
+```
+
+Then open `http://localhost:3000`.
+
 ## Local accounts
 
 Open `http://localhost:3000/auth.html` to sign in or create an account.

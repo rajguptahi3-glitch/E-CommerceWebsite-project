@@ -1,17 +1,5 @@
-const STORAGE_USERS = "shoplane_users";
 const STORAGE_SESSION = "shoplane_session";
-
-function getUsers() {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_USERS) || "null");
-    if (saved) return saved;
-
-    const demoUsers = [
-        { id: "user-demo", name: "Demo User", email: "user@shoplane.com", password: "user123", role: "user" },
-        { id: "seller-demo", name: "Demo Seller", email: "seller@shoplane.com", password: "seller123", role: "seller" }
-    ];
-    localStorage.setItem(STORAGE_USERS, JSON.stringify(demoUsers));
-    return demoUsers;
-}
+const STORAGE_TOKEN = "shoplane_token";
 
 function setSession(user) {
     localStorage.setItem(STORAGE_SESSION, JSON.stringify({
@@ -22,12 +10,11 @@ function setSession(user) {
     }));
 }
 
-function login(email, password, role) {
-    return getUsers().find(function(user) {
-        return user.email.toLowerCase() === email.toLowerCase()
-            && user.password === password
-            && user.role === role;
-    });
+async function apiRequest(url, options) {
+    const response = await fetch(url, options);
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error || "Request failed.");
+    return body;
 }
 
 const loginForm = document.getElementById("loginForm");
@@ -49,16 +36,17 @@ loginForm.addEventListener("submit", function(event) {
     const email = document.getElementById("loginEmail").value.trim();
     const password = document.getElementById("loginPassword").value;
     const role = document.getElementById("loginRole").value;
-    const user = login(email, password, role);
-
-    if (!user) {
-        document.getElementById("loginError").textContent =
-            "Email, password, or account type is incorrect.";
-        return;
-    }
-
-    setSession(user);
-    window.location.href = role === "seller" ? "seller.html" : "index.html";
+    apiRequest("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, role })
+    }).then(function(result) {
+        setSession(result.user);
+        localStorage.setItem(STORAGE_TOKEN, result.token);
+        window.location.href = role === "seller" ? "seller.html" : "index.html";
+    }).catch(function(error) {
+        document.getElementById("loginError").textContent = error.message;
+    });
 });
 
 signupForm.addEventListener("submit", function(event) {
@@ -67,27 +55,17 @@ signupForm.addEventListener("submit", function(event) {
     const role = document.getElementById("signupRole").value;
     const email = document.getElementById("signupEmail").value.trim().toLowerCase();
     const password = document.getElementById("signupPassword").value;
-    const users = getUsers();
-
-    if (users.some(function(user) {
-        return user.email.toLowerCase() === email;
-    })) {
-        document.getElementById("signupError").textContent =
-            "An account already exists with this email.";
-        return;
-    }
-
-    const user = {
-        id: "account-" + Date.now(),
-        name: name,
-        email: email,
-        password: password,
-        role: role
-    };
-    users.push(user);
-    localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
-    setSession(user);
-    window.location.href = role === "seller" ? "seller.html" : "index.html";
+    apiRequest("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password, role })
+    }).then(function(result) {
+        setSession(result.user);
+        localStorage.setItem(STORAGE_TOKEN, result.token);
+        window.location.href = role === "seller" ? "seller.html" : "index.html";
+    }).catch(function(error) {
+        document.getElementById("signupError").textContent = error.message;
+    });
 });
 
 document.querySelectorAll(".demo-button").forEach(function(button) {
