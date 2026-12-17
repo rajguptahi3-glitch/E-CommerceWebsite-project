@@ -123,25 +123,22 @@ function dynamicContentDetails(ob)
 
 // BACKEND CALLING
 
-let httpRequest = new XMLHttpRequest()
-{
-    httpRequest.onreadystatechange = function()
-    {
-        if(this.readyState === 4 && this.status == 200)
-        {
-            console.log('connected!!');
-            let contentDetails = JSON.parse(this.responseText)
-            {
-                console.log(contentDetails);
-                dynamicContentDetails(contentDetails)
-            }
+fetch("products.json")
+    .then(function(response) {
+        if (!response.ok) {
+            throw new Error("Unable to load product")
         }
-        else
-        {
-            console.log('not connected!');
+        return response.json()
+    })
+    .then(function(products) {
+        let contentDetails = products.find(function(product) {
+            return Number(product.id) === Number(id)
+        })
+        if (!contentDetails) {
+            throw new Error("Product not found")
         }
-    }
-}
-
-httpRequest.open('GET', 'https://5d76bf96515d1a0014085cf9.mockapi.io/product/'+id, true)
-httpRequest.send()  
+        dynamicContentDetails(contentDetails)
+    })
+    .catch(function(error) {
+        console.error(error)
+    })

@@ -54,38 +54,31 @@ let containerAccessories = document.getElementById("containerAccessories");
 
 // BACKEND CALLING
 
-let httpRequest = new XMLHttpRequest();
-
-httpRequest.onreadystatechange = function() {
-  if (this.readyState === 4) {
-    if (this.status == 200) {
-      // console.log('call successful');
-      contentTitle = JSON.parse(this.responseText);
-      if (document.cookie.indexOf(",counter=") >= 0) {
-        var counter = document.cookie.split(",")[1].split("=")[1];
-        document.getElementById("badge").innerHTML = counter;
-      }
-      for (let i = 0; i < contentTitle.length; i++) {
-        if (contentTitle[i].isAccessory) {
-          console.log(contentTitle[i]);
-          containerAccessories.appendChild(
-            dynamicClothingSection(contentTitle[i])
-          );
-        } else {
-          console.log(contentTitle[i]);
-          containerClothing.appendChild(
-            dynamicClothingSection(contentTitle[i])
-          );
-        }
-      }
-    } else {
-      console.log("call failed!");
+fetch("products.json")
+  .then(function(response) {
+    if (!response.ok) {
+      throw new Error("Unable to load products");
     }
-  }
-};
-httpRequest.open(
-  "GET",
-  "https://5d76bf96515d1a0014085cf9.mockapi.io/product",
-  true
-);
-httpRequest.send();
+    return response.json();
+  })
+  .then(function(products) {
+    contentTitle = products;
+    if (document.cookie.indexOf(",counter=") >= 0) {
+      var counter = document.cookie.split(",")[1].split("=")[1];
+      document.getElementById("badge").innerHTML = counter;
+    }
+    for (let i = 0; i < contentTitle.length; i++) {
+      if (contentTitle[i].isAccessory) {
+        containerAccessories.appendChild(
+          dynamicClothingSection(contentTitle[i])
+        );
+      } else {
+        containerClothing.appendChild(
+          dynamicClothingSection(contentTitle[i])
+        );
+      }
+    }
+  })
+  .catch(function(error) {
+    console.error(error);
+  });

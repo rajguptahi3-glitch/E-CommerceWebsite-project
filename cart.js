@@ -91,52 +91,50 @@ buttonTag.onclick = function()
 //dynamicCartSection()
 // console.log(dynamicCartSection());
 
-// BACKEND CALL
-let httpRequest = new XMLHttpRequest()
-let totalAmount = 0
-httpRequest.onreadystatechange = function()
-{
-    if(this.readyState === 4)
-    {
-        if(this.status == 200)
+fetch("products.json")
+    .then(function(response) {
+        if (!response.ok) {
+            throw new Error("Unable to load cart products")
+        }
+        return response.json()
+    })
+    .then(function(products) {
+        contentTitle = products
+        let counter = 0
+        let item = []
+        if(document.cookie.indexOf(',counter=') >= 0)
         {
-            // console.log('call successful');
-            contentTitle = JSON.parse(this.responseText)
+            counter = Number(document.cookie.split(',')[1].split('=')[1])
+            item = document.cookie.split(',')[0].split('=')[1].trim().split(/\s+/)
+        }
+        document.getElementById("totalItem").innerHTML = ('Total Items: ' + counter)
 
-            let counter = Number(document.cookie.split(',')[1].split('=')[1])
-            document.getElementById("totalItem").innerHTML = ('Total Items: ' + counter)
-
-            let item = document.cookie.split(',')[0].split('=')[1].split(" ")
-            console.log(counter)
-            console.log(item)
-
-            let i;
-            let totalAmount = 0
-            for(i=0; i<counter; i++)
+        let totalAmount = 0
+        for(let i=0; i<counter; i++)
+        {
+            let itemCounter = 1
+            for(let j=i+1; j<counter; j++)
             {
-                let itemCounter = 1
-                for(let j = i+1; j<counter; j++)
-                {   
-                    if(Number(item[j]) == Number(item[i]))
-                    {
-                        itemCounter +=1;
-                    }
+                if(Number(item[j]) === Number(item[i]))
+                {
+                    itemCounter += 1
                 }
-                totalAmount += Number(contentTitle[item[i]-1].price) * itemCounter
-                dynamicCartSection(contentTitle[item[i]-1],itemCounter)
-                i += (itemCounter-1)
             }
-            amountUpdate(totalAmount)
+            let product = contentTitle.find(function(entry) {
+                return Number(entry.id) === Number(item[i])
+            })
+            if(product)
+            {
+                totalAmount += Number(product.price) * itemCounter
+                dynamicCartSection(product, itemCounter)
+            }
+            i += (itemCounter-1)
         }
-    }
-        else
-        {
-            console.log('call failed!');
-        }
-}
-
-httpRequest.open('GET', 'https://5d76bf96515d1a0014085cf9.mockapi.io/product', true)
-httpRequest.send()
+        amountUpdate(totalAmount)
+    })
+    .catch(function(error) {
+        console.error(error)
+    })
 
 
 

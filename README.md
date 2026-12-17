@@ -1,5 +1,17 @@
 # E-CommerceWebsite
  A mobile responsive sample of E-Commerce Website using HTML, CSS, JavaScript and API's
+
+## Run locally
+
+From this project folder, start a static server:
+
+```powershell
+npx serve -l 3000
+```
+
+Then open `http://localhost:3000`.
+
+This project uses a local `products.json` catalog, so it does not depend on an external mock API.
  
  
  
