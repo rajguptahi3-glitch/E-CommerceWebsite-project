@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Dashboard | SHOPLANE</title>
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/seller.css">
+</head>
+<body>
+    <header>
+        <section>
+            <div id="container">
+                <div id="shopName"><a href="index.html"><b>SHOP</b>LANE</a></div>
+                <div id="user">
+                    <a href="index.html">Store</a>
+                    <button id="sellerLogout" class="seller-logout">Logout</button>
+                </div>
+            </div>
+        </section>
+    </header>
+
+    <main class="seller-page">
+        <aside class="seller-sidebar">
+            <p class="seller-label">Seller account</p>
+            <h2 id="sellerName">Seller</h2>
+            <nav>
+                <button class="seller-nav active" data-view="add">Add product</button>
+                <button class="seller-nav" data-view="products">My products</button>
+                <button class="seller-nav" data-view="orders">Orders</button>
+            </nav>
+        </aside>
+
+        <section class="seller-content">
+            <div id="addView" class="seller-view">
+                <h1>Add a product</h1>
+                <form id="productForm" class="product-form">
+                    <label>Product name
+                        <input id="productName" required>
+                    </label>
+                    <label>Brand
+                        <input id="productBrand" required>
+                    </label>
+                    <label>Price (Rs)
+                        <input id="productPrice" type="number" min="1" required>
+                    </label>
+                    <label>Category
+                        <select id="productCategory">
+                            <option value="false">Clothing</option>
+                            <option value="true">Accessories</option>
+                        </select>
+                    </label>
+                    <label>Image URL
+                        <input id="productImage" type="url" placeholder="https://...">
+                    </label>
+                    <label>Description
+                        <textarea id="productDescription" rows="4" required></textarea>
+                    </label>
+                    <p id="productError" class="auth-error"></p>
+                    <button type="submit" class="auth-submit">Publish Product</button>
+                </form>
+            </div>
+
+            <div id="productsView" class="seller-view hidden">
+                <h1>My products</h1>
+                <div id="sellerProducts" class="seller-products"></div>
+            </div>
+
+            <div id="ordersView" class="seller-view hidden">
+                <h1>Received orders</h1>
+                <div id="sellerOrders" class="seller-products"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="seller.js"></script>
+</body>
+</html>

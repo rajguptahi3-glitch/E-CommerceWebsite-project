@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | SHOPLANE</title>
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/footer.css">
+</head>
+<body>
+    <header>
+        <section>
+            <div id="container">
+                <div id="shopName"><a href="index.html"><b>SHOP</b>LANE</a></div>
+            </div>
+        </section>
+    </header>
+
+    <main class="auth-page">
+        <div class="auth-card">
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Login</button>
+                <button class="auth-tab" data-tab="signup">Sign Up</button>
+            </div>
+
+            <form id="loginForm" class="auth-form">
+                <h1>Welcome back</h1>
+                <p class="auth-subtitle">Choose an account type and sign in.</p>
+                <label>Account type
+                    <select id="loginRole" required>
+                        <option value="user">User</option>
+                        <option value="seller">Seller</option>
+                    </select>
+                </label>
+                <label>Email
+                    <input id="loginEmail" type="email" placeholder="you@example.com" required>
+                </label>
+                <label>Password
+                    <input id="loginPassword" type="password" placeholder="Password" required>
+                </label>
+                <p id="loginError" class="auth-error"></p>
+                <button type="submit" class="auth-submit">Login</button>
+            </form>
+
+            <form id="signupForm" class="auth-form hidden">
+                <h1>Create an account</h1>
+                <p class="auth-subtitle">Register as a buyer or seller.</p>
+                <label>Full name
+                    <input id="signupName" type="text" placeholder="Your name" required>
+                </label>
+                <label>Account type
+                    <select id="signupRole" required>
+                        <option value="user">User / Buyer</option>
+                        <option value="seller">Seller</option>
+                    </select>
+                </label>
+                <label>Email
+                    <input id="signupEmail" type="email" placeholder="you@example.com" required>
+                </label>
+                <label>Password
+                    <input id="signupPassword" type="password" minlength="4" placeholder="Create a password" required>
+                </label>
+                <p id="signupError" class="auth-error"></p>
+                <button type="submit" class="auth-submit">Create Account</button>
+            </form>
+
+            <div class="demo-account">
+                <h3>Demo accounts</h3>
+                <button type="button" class="demo-button" data-role="user">
+                    User: user@shoplane.com / user123
+                </button>
+                <button type="button" class="demo-button" data-role="seller">
+                    Seller: seller@shoplane.com / seller123
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script src="auth.js"></script>
+</body>
+</html>

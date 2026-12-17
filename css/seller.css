@@ -1,0 +1,145 @@
+.seller-page {
+    min-height: calc(100vh - 64px);
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    background: #f7f8fa;
+}
+
+.seller-sidebar {
+    background: #18233a;
+    color: #fff;
+    padding: 28px 20px;
+}
+
+.seller-label {
+    color: #aab6d1;
+    margin: 0 0 4px;
+}
+
+.seller-sidebar h2 {
+    margin-top: 0;
+}
+
+.seller-sidebar nav {
+    display: grid;
+    gap: 8px;
+    margin-top: 32px;
+}
+
+.seller-nav {
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #dce3f3;
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.seller-nav.active,
+.seller-nav:hover {
+    background: #30456f;
+    color: #fff;
+}
+
+.seller-content {
+    padding: 40px;
+}
+
+.seller-view.hidden {
+    display: none;
+}
+
+.product-form {
+    max-width: 620px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.product-form label {
+    display: grid;
+    gap: 7px;
+    font-weight: 700;
+}
+
+.product-form label:nth-child(6),
+.product-form label:nth-child(7),
+.product-form .auth-error,
+.product-form .auth-submit {
+    grid-column: 1 / -1;
+}
+
+.product-form input,
+.product-form select,
+.product-form textarea {
+    border: 1px solid #d0d5dd;
+    border-radius: 8px;
+    padding: 11px;
+    font: inherit;
+}
+
+.seller-products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.seller-product-card,
+.seller-order-card {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 18px rgba(27, 31, 35, 0.08);
+    padding: 16px;
+}
+
+.seller-product-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.seller-product-card h3,
+.seller-order-card h3 {
+    margin-bottom: 4px;
+}
+
+.delete-product {
+    border: 0;
+    border-radius: 7px;
+    background: #b42318;
+    color: #fff;
+    padding: 9px 12px;
+    cursor: pointer;
+}
+
+.seller-logout {
+    border: 1px solid #d0d5dd;
+    border-radius: 7px;
+    background: #fff;
+    padding: 8px 12px;
+    cursor: pointer;
+}
+
+@media (max-width: 700px) {
+    .seller-page {
+        grid-template-columns: 1fr;
+    }
+    .seller-sidebar nav {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .seller-content {
+        padding: 24px 16px;
+    }
+    .product-form {
+        grid-template-columns: 1fr;
+    }
+    .product-form label,
+    .product-form label:nth-child(6),
+    .product-form label:nth-child(7),
+    .product-form .auth-error,
+    .product-form .auth-submit {
+        grid-column: 1;
+    }
+}

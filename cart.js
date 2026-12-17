@@ -1,5 +1,7 @@
 console.clear();
 
+let itemForOrder = []
+
 if(document.cookie.indexOf(',counter=')>=0)
 {
     let counter = document.cookie.split(',')[1].split('=')[1]
@@ -86,26 +88,74 @@ buttonTag.appendChild(buttonLink)
 buttonText = document.createTextNode('Place Order')
 buttonTag.onclick = function()
 {
-    console.log("clicked")
-}  
+    const session = JSON.parse(localStorage.getItem("shoplane_session") || "null")
+    if(!session || session.role !== "user")
+    {
+        window.location.href = "auth.html"
+        return
+    }
+    if(!itemForOrder || !itemForOrder.length)
+    {
+        alert("Your cart is empty.")
+        return
+    }
+    const products = contentTitle
+    const orderItems = []
+    itemForOrder.forEach(function(id) {
+        const product = products.find(function(entry) {
+            return String(entry.id) === String(id)
+        })
+        if(product)
+        {
+            const existing = orderItems.find(function(entry) {
+                return String(entry.id) === String(product.id)
+            })
+            if(existing) existing.quantity += 1
+            else orderItems.push({
+                id: product.id,
+                name: product.name,
+                sellerId: product.sellerId || "store",
+                quantity: 1
+            })
+        }
+    })
+    const orders = JSON.parse(localStorage.getItem("shoplane_orders") || "[]")
+    orders.push({
+        id: "ORD-" + Date.now(),
+        customerId: session.id,
+        customerName: session.name,
+        items: orderItems,
+        total: orderItems.reduce(function(total, entry) {
+            const product = products.find(function(productEntry) {
+                return String(productEntry.id) === String(entry.id)
+            })
+            return total + (product ? product.price * entry.quantity : 0)
+        }, 0),
+        createdAt: new Date().toISOString()
+    })
+    localStorage.setItem("shoplane_orders", JSON.stringify(orders))
+    document.cookie = "orderId=,counter=0"
+    window.location.href = "/orderPlaced.html?"
+}
 //dynamicCartSection()
 // console.log(dynamicCartSection());
 
-fetch("products.json")
-    .then(function(response) {
-        if (!response.ok) {
-            throw new Error("Unable to load cart products")
-        }
+Promise.all([
+    fetch("products.json").then(function(response) {
+        if (!response.ok) throw new Error("Unable to load cart products")
         return response.json()
-    })
-    .then(function(products) {
-        contentTitle = products
+    }),
+    Promise.resolve(JSON.parse(localStorage.getItem("shoplane_seller_products") || "[]"))
+])
+    .then(function(results) {
+        contentTitle = results[0].concat(results[1])
         let counter = 0
         let item = []
         if(document.cookie.indexOf(',counter=') >= 0)
         {
             counter = Number(document.cookie.split(',')[1].split('=')[1])
             item = document.cookie.split(',')[0].split('=')[1].trim().split(/\s+/)
+            itemForOrder = item.slice(0, counter)
         }
         document.getElementById("totalItem").innerHTML = ('Total Items: ' + counter)
 
@@ -115,13 +165,13 @@ fetch("products.json")
             let itemCounter = 1
             for(let j=i+1; j<counter; j++)
             {
-                if(Number(item[j]) === Number(item[i]))
+                if(String(item[j]) === String(item[i]))
                 {
                     itemCounter += 1
                 }
             }
             let product = contentTitle.find(function(entry) {
-                return Number(entry.id) === Number(item[i])
+                return String(entry.id) === String(item[i])
             })
             if(product)
             {

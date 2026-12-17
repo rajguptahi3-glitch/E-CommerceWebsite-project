@@ -33,7 +33,7 @@
                     <!-- USER SECTION (CART AND USER ICON) -->
                     <div id="user">
                         <a href="cart.html"> <i class="fas fa-shopping-cart addedToCart"><div id="badge"> 0 </div></i></a>
-                        <a href="#"> <i class="fas fa-user-circle userIcon"></i> </a>
+                        <a id="accountLink" href="auth.html" title="Login"> <i class="fas fa-user-circle userIcon"></i> </a>
                     </div>
             </div>
 
@@ -41,4 +41,14 @@
     </header>
 
 </body>
+<script>
+    (function() {
+        const session = JSON.parse(localStorage.getItem("shoplane_session") || "null");
+        const accountLink = document.getElementById("accountLink");
+        if (session && accountLink) {
+            accountLink.href = session.role === "seller" ? "seller.html" : "index.html";
+            accountLink.title = session.name + " (" + session.role + ")";
+        }
+    })();
+</script>
 </html>

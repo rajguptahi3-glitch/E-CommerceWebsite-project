@@ -54,14 +54,15 @@ let containerAccessories = document.getElementById("containerAccessories");
 
 // BACKEND CALLING
 
-fetch("products.json")
-  .then(function(response) {
-    if (!response.ok) {
-      throw new Error("Unable to load products");
-    }
+Promise.all([
+  fetch("products.json").then(function(response) {
+    if (!response.ok) throw new Error("Unable to load products");
     return response.json();
-  })
-  .then(function(products) {
+  }),
+  Promise.resolve(JSON.parse(localStorage.getItem("shoplane_seller_products") || "[]"))
+])
+  .then(function(results) {
+    const products = results[0].concat(results[1]);
     contentTitle = products;
     if (document.cookie.indexOf(",counter=") >= 0) {
       var counter = document.cookie.split(",")[1].split("=")[1];

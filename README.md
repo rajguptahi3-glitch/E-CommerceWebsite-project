@@ -12,6 +12,17 @@ npx serve -l 3000
 Then open `http://localhost:3000`.
 
 This project uses a local `products.json` catalog, so it does not depend on an external mock API.
+
+## Local accounts
+
+Open `http://localhost:3000/auth.html` to sign in or create an account.
+
+- User: `user@shoplane.com` / `user123`
+- Seller: `seller@shoplane.com` / `seller123`
+
+User accounts can browse products and place orders. Seller accounts can add and remove
+products and view orders containing their products. Accounts and products are stored
+in the browser's local storage.
  
  
  

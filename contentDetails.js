@@ -87,6 +87,17 @@ function dynamicContentDetails(ob)
     buttonText = document.createTextNode('Add to Cart')
     buttonTag.onclick  =   function()
     {
+        let session = JSON.parse(localStorage.getItem("shoplane_session") || "null")
+        if(!session)
+        {
+            window.location.href = "auth.html"
+            return
+        }
+        if(session.role !== "user")
+        {
+            alert("Please login with a user account to buy products.")
+            return
+        }
         let order = id+" "
         let counter = 1
         if(document.cookie.indexOf(',counter=')>=0)
@@ -123,16 +134,16 @@ function dynamicContentDetails(ob)
 
 // BACKEND CALLING
 
-fetch("products.json")
-    .then(function(response) {
-        if (!response.ok) {
-            throw new Error("Unable to load product")
-        }
+Promise.all([
+    fetch("products.json").then(function(response) {
+        if (!response.ok) throw new Error("Unable to load product")
         return response.json()
-    })
-    .then(function(products) {
-        let contentDetails = products.find(function(product) {
-            return Number(product.id) === Number(id)
+    }),
+    Promise.resolve(JSON.parse(localStorage.getItem("shoplane_seller_products") || "[]"))
+])
+    .then(function(results) {
+        let contentDetails = results[0].concat(results[1]).find(function(product) {
+            return String(product.id) === String(id)
         })
         if (!contentDetails) {
             throw new Error("Product not found")
