@@ -114,6 +114,22 @@
     cursor: pointer;
 }
 
+.edit-product {
+    border: 0;
+    border-radius: 7px;
+    background: #30456f;
+    color: #fff;
+    padding: 9px 12px;
+    cursor: pointer;
+}
+
+.seller-order-card select {
+    border: 1px solid #d0d5dd;
+    border-radius: 7px;
+    margin-left: 8px;
+    padding: 7px;
+}
+
 .seller-logout {
     border: 1px solid #d0d5dd;
     border-radius: 7px;

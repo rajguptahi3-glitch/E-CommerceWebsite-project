@@ -9,6 +9,28 @@ if (!session || session.role !== "seller") {
 }
 
 const token = localStorage.getItem(TOKEN_KEY);
+let uploadedImageData = "";
+
+document.getElementById("productImageFile").addEventListener("change", function(event) {
+    const file = event.target.files[0];
+    if (!file) {
+        uploadedImageData = "";
+        return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+        document.getElementById("productError").textContent =
+            "Image must be smaller than 2 MB.";
+        uploadedImageData = "";
+        event.target.value = "";
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = function() {
+        uploadedImageData = String(reader.result);
+        document.getElementById("productError").textContent = "";
+    };
+    reader.readAsDataURL(file);
+});
 
 function apiRequest(url, options) {
     options = options || {};
@@ -47,7 +69,7 @@ document.getElementById("productForm").addEventListener("submit", function(event
         price: Number(document.getElementById("productPrice").value),
         isAccessory: document.getElementById("productCategory").value === "true",
         description: document.getElementById("productDescription").value.trim(),
-        preview: image
+        preview: uploadedImageData || image
     };
     apiRequest("/api/products", {
         method: "POST",
@@ -55,6 +77,7 @@ document.getElementById("productForm").addEventListener("submit", function(event
         body: JSON.stringify(product)
     }).then(function() {
         event.target.reset();
+        uploadedImageData = "";
         document.getElementById("productError").textContent =
             "Product published successfully.";
     }).catch(function(error) {
@@ -79,9 +102,44 @@ function renderProducts() {
             product.name.replace(/"/g, "&quot;") + '">' +
             "<h3>" + product.name + "</h3>" +
             "<p>" + product.brand + " - Rs " + product.price + "</p>" +
+            '<button class="edit-product" data-id="' + product.id +
+            '">Edit</button> ' +
             '<button class="delete-product" data-id="' + product.id +
             '">Delete</button></article>';
     }).join("");
+
+    container.querySelectorAll(".edit-product").forEach(function(button) {
+        button.addEventListener("click", function() {
+            const product = products.find(function(entry) {
+                return entry.id === button.dataset.id;
+            });
+            if (!product) return;
+            const name = window.prompt("Product name", product.name);
+            if (name === null) return;
+            const brand = window.prompt("Brand", product.brand);
+            if (brand === null) return;
+            const price = window.prompt("Price", String(product.price));
+            if (price === null) return;
+            const description = window.prompt("Description", product.description);
+            if (description === null) return;
+            apiRequest("/api/products/" + encodeURIComponent(product.id), {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: name.trim(),
+                    brand: brand.trim(),
+                    price: Number(price),
+                    isAccessory: product.isAccessory,
+                    description: description.trim(),
+                    preview: product.preview
+                })
+            }).then(function() {
+                renderProducts();
+            }).catch(function(error) {
+                alert(error.message);
+            });
+        });
+    });
 
     container.querySelectorAll(".delete-product").forEach(function(button) {
         button.addEventListener("click", function() {
@@ -110,8 +168,27 @@ function renderOrders() {
             order.id + '</h3><p>Customer: ' + order.customerName +
             '</p><p>' + items.map(function(item) {
                 return item.name + " x " + item.quantity;
-            }).join(", ") + '</p></article>';
+            }).join(", ") + '</p>' +
+            '<label>Order status <select class="order-status-select" data-id="' +
+            order.id + '">' +
+            ["Placed", "Packed", "Shipped", "Delivered", "Cancelled"].map(function(status) {
+                const selected = items[0] && items[0].status === status ? " selected" : "";
+                return '<option value="' + status + '"' + selected + '>' + status + '</option>';
+            }).join("") +
+            '</select></label></article>';
     }).join("");
+
+    container.querySelectorAll(".order-status-select").forEach(function(select) {
+        select.addEventListener("change", function() {
+            apiRequest("/api/seller/orders/" + encodeURIComponent(select.dataset.id) + "/status", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: select.value })
+            }).catch(function(error) {
+                alert(error.message);
+            });
+        });
+    });
     }).catch(function(error) {
         container.innerHTML = "<p>" + error.message + "</p>";
     });

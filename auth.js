@@ -1,6 +1,11 @@
 const STORAGE_SESSION = "shoplane_session";
 const STORAGE_TOKEN = "shoplane_token";
 
+const existingSession = JSON.parse(localStorage.getItem(STORAGE_SESSION) || "null");
+if (existingSession) {
+    window.location.replace(existingSession.role === "seller" ? "seller.html" : "index.html");
+}
+
 function setSession(user) {
     localStorage.setItem(STORAGE_SESSION, JSON.stringify({
         id: user.id,

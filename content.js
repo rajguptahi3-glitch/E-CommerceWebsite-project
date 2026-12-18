@@ -9,7 +9,7 @@ function dynamicClothingSection(ob) {
 
   let boxLink = document.createElement("a");
   // boxLink.href = '#'
-  boxLink.href = "/contentDetails.html?" + ob.id;
+  boxLink.href = "/contentDetails.html?id=" + encodeURIComponent(ob.id);
   // console.log('link=>' + boxLink);
 
   let imgTag = document.createElement("img");
@@ -80,3 +80,25 @@ fetch("/api/products")
   .catch(function(error) {
     console.error(error);
   });
+
+const searchInput = document.getElementById("input");
+if (searchInput) {
+  searchInput.addEventListener("input", function() {
+    if (!contentTitle) return;
+    const query = searchInput.value.trim().toLowerCase();
+    containerClothing.innerHTML = "";
+    containerAccessories.innerHTML = "";
+    contentTitle
+      .filter(function(product) {
+        if (!query) return true;
+        return (product.name + " " + product.brand)
+          .toLower().includes(query);
+      })
+      .forEach(function(product) {
+        const container = product.isAccessory
+          ? containerAccessories
+          : containerClothing;
+        container.appendChild(dynamicClothingSection(product));
+      });
+  });
+}

@@ -6,10 +6,10 @@
     "price": 1499,
     "isAccessory": false,
     "description": "A comfortable everyday cotton shirt with a modern regular fit.",
-    "preview": "https://placehold.co/600x800/e8edf5/24324a/png?text=Classic+Shirt",
+    "preview": "/img/img2.png",
     "photos": [
-      "https://placehold.co/600x800/e8edf5/24324a/png?text=Classic+Shirt",
-      "https://placehold.co/600x800/dbe4ef/24324a/png?text=Front+View"
+      "/img/img2.png",
+      "/img/img4.png"
     ]
   },
   {
@@ -19,10 +19,10 @@
     "price": 2499,
     "isAccessory": false,
     "description": "A light and elegant summer dress designed for comfort and style.",
-    "preview": "https://placehold.co/600x800/f8e3e8/a64d69/png?text=Summer+Dress",
+    "preview": "/img/img1.png",
     "photos": [
-      "https://placehold.co/600x800/f8e3e8/a64d69/png?text=Summer+Dress",
-      "https://placehold.co/600x800/f3d4dd/a64d69/png?text=Side+View"
+      "/img/img1.png",
+      "/img/img3.png"
     ]
   },
   {
@@ -32,10 +32,10 @@
     "price": 2199,
     "isAccessory": false,
     "description": "Premium stretch denim with a clean slim fit and everyday durability.",
-    "preview": "https://placehold.co/600x800/ddeaf5/35546f/png?text=Slim+Denim",
+    "preview": "/img/img4.png",
     "photos": [
-      "https://placehold.co/600x800/ddeaf5/35546f/png?text=Slim+Denim",
-      "https://placehold.co/600x800/cbddef/35546f/png?text=Back+View"
+      "/img/img4.png",
+      "/img/img2.png"
     ]
   },
   {
@@ -45,10 +45,10 @@
     "price": 3299,
     "isAccessory": false,
     "description": "A versatile casual jacket with soft lining and a polished silhouette.",
-    "preview": "https://placehold.co/600x800/ebe5df/66584f/png?text=Casual+Jacket",
+    "preview": "/img/img3.png",
     "photos": [
-      "https://placehold.co/600x800/ebe5df/66584f/png?text=Casual+Jacket",
-      "https://placehold.co/600x800/ddd3ca/66584f/png?text=Detail+View"
+      "/img/img3.png",
+      "/img/img1.png"
     ]
   },
   {
@@ -58,10 +58,10 @@
     "price": 3999,
     "isAccessory": true,
     "description": "A refined wrist watch with a durable strap and clear analog display.",
-    "preview": "https://placehold.co/600x800/e9ecef/30343b/png?text=Wrist+Watch",
+    "preview": "/img/img4.png",
     "photos": [
-      "https://placehold.co/600x800/e9ecef/30343b/png?text=Wrist+Watch",
-      "https://placehold.co/600x800/d8dde3/30343b/png?text=Strap+View"
+      "/img/img4.png",
+      "/img/img2.png"
     ]
   },
   {
@@ -71,10 +71,10 @@
     "price": 2899,
     "isAccessory": true,
     "description": "A spacious leather-inspired bag with adjustable straps and organized compartments.",
-    "preview": "https://placehold.co/600x800/eee3d1/725f47/png?text=Leather+Bag",
+    "preview": "/img/img1.png",
     "photos": [
-      "https://placehold.co/600x800/eee3d1/725f47/png?text=Leather+Bag",
-      "https://placehold.co/600x800/e4d3b7/725f47/png?text=Inner+View"
+      "/img/img1.png",
+      "/img/img3.png"
     ]
   },
   {
@@ -84,10 +84,10 @@
     "price": 1999,
     "isAccessory": true,
     "description": "Compact wireless earbuds with clear sound and a portable charging case.",
-    "preview": "https://placehold.co/600x800/e5e7ff/474b82/png?text=Wireless+Earbuds",
+    "preview": "/img/img3.png",
     "photos": [
-      "https://placehold.co/600x800/e5e7ff/474b82/png?text=Wireless+Earbuds",
-      "https://placehold.co/600x800/d5d8f4/474b82/png?text=Charging+Case"
+      "/img/img3.png",
+      "/img/img4.png"
     ]
   },
   {
@@ -97,10 +97,10 @@
     "price": 1799,
     "isAccessory": true,
     "description": "A lightweight everyday backpack with padded storage and practical pockets.",
-    "preview": "https://placehold.co/600x800/deeee8/3c6860/png?text=Travel+Backpack",
+    "preview": "/img/img2.png",
     "photos": [
-      "https://placehold.co/600x800/deeee8/3c6860/png?text=Travel+Backpack",
-      "https://placehold.co/600x800/cce3db/3c6860/png?text=Back+View"
+      "/img/img2.png",
+      "/img/img4.png"
     ]
   }
 ]

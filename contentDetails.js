@@ -1,7 +1,17 @@
 console.clear()
 
-let id = location.search.split('?')[1]
-console.log(id)
+const params = new URLSearchParams(location.search)
+let id = params.get("id")
+if (!id && location.search) {
+    id = location.search.substring(1)
+}
+
+const session = JSON.parse(localStorage.getItem("shoplane_session") || "null")
+if (!session) {
+    window.location.replace("auth.html")
+} else if (session.role === "seller") {
+    window.location.replace("seller.html")
+}
 
 if(document.cookie.indexOf(',counter=')>=0)
 {
@@ -62,21 +72,20 @@ function dynamicContentDetails(ob)
     h3ProductPreviewDiv.appendChild(h3ProductPreviewText)
     productPreviewDiv.appendChild(h3ProductPreviewDiv)
 
-    let i;
-    for(i=0; i<ob.photos.length; i++)
+    ob.photos.forEach(function(photo)
     {
         let imgTagProductPreviewDiv = document.createElement('img')
         imgTagProductPreviewDiv.id = 'previewImg'
-        imgTagProductPreviewDiv.src = ob.photos[i]
+        imgTagProductPreviewDiv.src = photo
         imgTagProductPreviewDiv.onclick = function(event)
         {
             console.log("clicked" + this.src)
-            imgTag.src = ob.photos[i]
+            imgTag.src = photo
             document.getElementById("imgDetails").src = this.src 
             
         }
         productPreviewDiv.appendChild(imgTagProductPreviewDiv)
-    }
+    })
 
     let buttonDiv = document.createElement('div')
     buttonDiv.id = 'button'

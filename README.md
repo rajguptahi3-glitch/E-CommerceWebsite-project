@@ -1,4 +1,4 @@
-# E-CommerceWebsite
+# Shishupal Meena Marketplace
  A mobile responsive sample of E-Commerce Website using HTML, CSS, JavaScript and API's
 
 ## Run locally
@@ -23,6 +23,14 @@ npm.cmd start
 ```
 
 Then open `http://localhost:3000`.
+
+## Product pictures
+
+The SQLite `products` table stores each product's image path. The local banner
+images in `img/` are included as default catalog pictures, and the API serves
+them with the product data. Sellers can upload a PNG, JPEG, WebP, or GIF (up to
+2 MB) or enter an external image URL from the seller dashboard. Uploaded images
+are saved in `img/uploads/` and their paths are stored in SQLite.
 
 ## Local accounts
 

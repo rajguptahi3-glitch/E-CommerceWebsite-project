@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Shishupal Meena Marketplace</title>
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/profile.css">
+</head>
+<body>
+    <header>
+        <section>
+            <div id="container">
+                <div id="shopName"><a href="index.html"><b>SHISHUPAL</b> MEENA</a></div>
+                <div id="user">
+                    <a href="cart.html"><i class="fas fa-shopping-cart"></i></a>
+                    <button id="logoutButton" class="profile-button secondary">Logout</button>
+                </div>
+            </div>
+        </section>
+    </header>
+
+    <main class="profile-page">
+        <aside class="profile-sidebar">
+            <div class="profile-avatar" id="profileAvatar">U</div>
+            <h2 id="profileName">User</h2>
+            <p id="profileEmail"></p>
+        </aside>
+
+        <section class="profile-content">
+            <div class="profile-section">
+                <h1>Edit profile</h1>
+                <form id="profileForm" class="profile-form">
+                    <label>Full name
+                        <input id="editName" required>
+                    </label>
+                    <label>Email
+                        <input id="editEmail" type="email" required>
+                    </label>
+                    <label>New password
+                        <input id="editPassword" type="password" minlength="4"
+                            placeholder="Leave blank to keep current password">
+                    </label>
+                    <p id="profileMessage" class="profile-message"></p>
+                    <button type="submit" class="profile-button">Save changes</button>
+                </form>
+            </div>
+
+            <div class="profile-section">
+                <h1>My orders</h1>
+                <div id="orderHistory" class="order-history"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="profile.js"></script>
+</body>
+</html>

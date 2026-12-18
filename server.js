@@ -8,6 +8,11 @@ const PORT = 3000;
 const ROOT = __dirname;
 const DB_FILE = path.join(ROOT, "shoplane.db");
 const db = new DatabaseSync(DB_FILE);
+const UPLOAD_DIR = path.join(ROOT, "img", "uploads");
+
+if (!fs.existsSync(UPLOAD_DIR)) {
+  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+}
 
 db.exec(`
   PRAGMA foreign_keys = ON;
@@ -55,6 +60,11 @@ db.exec(`
   );
 `);
 
+const orderItemColumns = db.prepare("PRAGMA table_info(order_items)").all();
+if (!orderItemColumns.some(column => column.name === "status")) {
+  db.exec("ALTER TABLE order_items ADD COLUMN status TEXT NOT NULL DEFAULT 'Placed'");
+}
+
 function hashPassword(password) {
   return crypto.createHash("sha256").update(password).digest("hex");
 }
@@ -89,6 +99,18 @@ if (db.prepare("SELECT COUNT(*) AS count FROM products").get().count === 0) {
   }
 }
 
+const baseProducts = JSON.parse(fs.readFileSync(path.join(ROOT, "products.json"), "utf8"));
+const syncBaseImages = db.prepare(`
+  UPDATE products SET preview = ?, photos = ? WHERE id = ?
+`);
+for (const product of baseProducts) {
+  syncBaseImages.run(
+    product.preview,
+    JSON.stringify(product.photos),
+    String(product.id)
+  );
+}
+
 function sendJson(response, status, value) {
   response.writeHead(status, {
     "Content-Type": "application/json",
@@ -102,7 +124,7 @@ function readJson(request) {
     let body = "";
     request.on("data", chunk => {
       body += chunk;
-      if (body.length > 1_000_000) request.destroy();
+      if (body.length > 4_000_000) request.destroy();
     });
     request.on("end", () => {
       try {
@@ -194,8 +216,71 @@ async function handleApi(request, response, url) {
     return sendJson(response, 200, { ok: true });
   }
 
+  if (request.method === "GET" && url.pathname === "/api/profile") {
+    const user = getUserFromRequest(request);
+    if (!user) return sendJson(response, 401, { error: "Login required." });
+    return sendJson(response, 200, user);
+  }
+
+  if (request.method === "PATCH" && url.pathname === "/api/profile") {
+    const user = getUserFromRequest(request);
+    if (!user) return sendJson(response, 401, { error: "Login required." });
+    const body = await readJson(request);
+    const name = String(body.name || "").trim();
+    const email = String(body.email || "").trim().toLowerCase();
+    const password = String(body.password || "");
+    if (!name || !email) {
+      return sendJson(response, 400, { error: "Name and email are required." });
+    }
+    const emailOwner = db.prepare("SELECT id FROM users WHERE email = ?").get(email);
+    if (emailOwner && emailOwner.id !== user.id) {
+      return sendJson(response, 409, { error: "This email is already in use." });
+    }
+    if (password && password.length < 4) {
+      return sendJson(response, 400, { error: "Password must contain at least 4 characters." });
+    }
+    if (password) {
+      db.prepare("UPDATE users SET name = ?, email = ?, password_hash = ? WHERE id = ?")
+        .run(name, email, hashPassword(password), user.id);
+    } else {
+      db.prepare("UPDATE users SET name = ?, email = ? WHERE id = ?")
+        .run(name, email, user.id);
+    }
+    const updated = db.prepare("SELECT id, name, email, role FROM users WHERE id = ?").get(user.id);
+    return sendJson(response, 200, updated);
+  }
+
+  if (request.method === "GET" && url.pathname === "/api/user/orders") {
+    const user = getUserFromRequest(request);
+    if (!user || user.role !== "user") return sendJson(response, 403, { error: "User login required." });
+    const orders = db.prepare(`
+      SELECT id, customer_name, total, created_at
+      FROM orders
+      WHERE customer_id = ?
+      ORDER BY created_at DESC
+    `).all(user.id);
+    const result = orders.map(order => ({
+      ...order,
+      items: db.prepare(`
+        SELECT name, quantity, status
+        FROM order_items
+        WHERE order_id = ?
+      `).all(order.id)
+    }));
+    return sendJson(response, 200, result);
+  }
+
   if (request.method === "GET" && url.pathname === "/api/products") {
     return sendJson(response, 200, productRows());
+  }
+
+  if (request.method === "GET" && url.pathname.startsWith("/api/products/")) {
+    const id = decodeURIComponent(url.pathname.slice("/api/products/".length));
+    const product = productRows().find(function(entry) {
+      return String(entry.id) === id;
+    });
+    if (!product) return sendJson(response, 404, { error: "Product not found." });
+    return sendJson(response, 200, product);
   }
 
   if (request.method === "POST" && url.pathname === "/api/products") {
@@ -209,7 +294,21 @@ async function handleApi(request, response, url) {
       return sendJson(response, 400, { error: "Valid product name, brand, and price are required." });
     }
     const id = "seller-" + crypto.randomBytes(8).toString("hex");
-    const preview = String(body.preview || "").trim() ||
+    let preview = String(body.preview || "").trim();
+    if (preview.startsWith("data:image/")) {
+      const match = preview.match(/^data:(image\/(?:png|jpeg|webp|gif));base64,(.+)$/);
+      if (!match) return sendJson(response, 400, { error: "Only PNG, JPEG, WebP, or GIF images are supported." });
+      const imageBuffer = Buffer.from(match[2], "base64");
+      if (imageBuffer.length > 2_000_000) {
+        return sendJson(response, 400, { error: "Image must be smaller than 2 MB." });
+      }
+      const extension = match[1] === "image/jpeg" ? "jpg" :
+        match[1].split("/")[1];
+      const fileName = crypto.randomBytes(12).toString("hex") + "." + extension;
+      fs.writeFileSync(path.join(UPLOAD_DIR, fileName), imageBuffer);
+      preview = "/img/uploads/" + fileName;
+    }
+    preview = preview ||
       "https://placehold.co/600x800/e8edf5/24324a/png?text=" + encodeURIComponent(name);
     db.prepare(`
       INSERT INTO products(id, name, brand, price, is_accessory, description, preview, photos, seller_id, seller_name)
@@ -229,6 +328,30 @@ async function handleApi(request, response, url) {
     if (product.seller_id !== user.id) return sendJson(response, 403, { error: "You cannot delete this product." });
     db.prepare("DELETE FROM products WHERE id = ?").run(id);
     return sendJson(response, 200, { ok: true });
+  }
+
+  if (request.method === "PUT" && url.pathname.startsWith("/api/products/")) {
+    const user = getUserFromRequest(request);
+    if (!user || user.role !== "seller") return sendJson(response, 403, { error: "Seller login required." });
+    const id = decodeURIComponent(url.pathname.slice("/api/products/".length));
+    const product = db.prepare("SELECT seller_id FROM products WHERE id = ?").get(id);
+    if (!product) return sendJson(response, 404, { error: "Product not found." });
+    if (product.seller_id !== user.id) return sendJson(response, 403, { error: "You cannot edit this product." });
+    const body = await readJson(request);
+    const name = String(body.name || "").trim();
+    const brand = String(body.brand || "").trim();
+    const price = Number(body.price);
+    if (!name || !brand || !Number.isFinite(price) || price <= 0) {
+      return sendJson(response, 400, { error: "Valid product name, brand, and price are required." });
+    }
+    db.prepare(`
+      UPDATE products
+      SET name = ?, brand = ?, price = ?, is_accessory = ?, description = ?, preview = ?, photos = ?
+      WHERE id = ?
+    `).run(name, brand, Math.round(price), body.isAccessory ? 1 : 0,
+      String(body.description || "").trim(), String(body.preview || "").trim(),
+      JSON.stringify([String(body.preview || "").trim()]), id);
+    return sendJson(response, 200, productRows().find(entry => entry.id === id));
   }
 
   if (request.method === "POST" && url.pathname === "/api/orders") {
@@ -279,11 +402,34 @@ async function handleApi(request, response, url) {
     const result = orders.map(order => ({
       ...order,
       items: db.prepare(`
-        SELECT name, quantity FROM order_items
+        SELECT name, quantity, status FROM order_items
         WHERE order_id = ? AND seller_id = ?
       `).all(order.id, user.id)
     }));
     return sendJson(response, 200, result);
+  }
+
+  if (request.method === "PATCH" && url.pathname.startsWith("/api/seller/orders/")) {
+    const user = getUserFromRequest(request);
+    if (!user || user.role !== "seller") return sendJson(response, 403, { error: "Seller login required." });
+    const parts = url.pathname.split("/");
+    const orderId = decodeURIComponent(parts[4] || "");
+    const body = await readJson(request);
+    const status = String(body.status || "");
+    const allowed = ["Placed", "Packed", "Shipped", "Delivered", "Cancelled"];
+    if (!allowed.includes(status)) {
+      return sendJson(response, 400, { error: "Invalid order status." });
+    }
+    const ownedItem = db.prepare(`
+      SELECT 1 FROM order_items
+      WHERE order_id = ? AND seller_id = ?
+    `).get(orderId, user.id);
+    if (!ownedItem) return sendJson(response, 404, { error: "Order not found for this seller." });
+    db.prepare(`
+      UPDATE order_items SET status = ?
+      WHERE order_id = ? AND seller_id = ?
+    `).run(status, orderId, user.id);
+    return sendJson(response, 200, { ok: true, status });
   }
 
   return sendJson(response, 404, { error: "API endpoint not found." });
@@ -335,6 +481,6 @@ const server = http.createServer(async (request, response) => {
 });
 
 server.listen(PORT, "127.0.0.1", () => {
-  console.log("SHOPLANE local server running at http://localhost:" + PORT);
+  console.log("Shishupal Meena Marketplace running at http://localhost:" + PORT);
   console.log("Local SQLite database: " + DB_FILE);
 });
